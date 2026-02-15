@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:PATATAG_PINEZ_TASKER_APP.Converters"
+             x:Class="PATATAG_PINEZ_TASKER_APP.MVVM.Views.MainView"
+             NavigationPage.HasNavigationBar="False"
+             Title="MainView">
+
+    <!-- ================= RESOURCES ================= -->
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/Styles/AppStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <converters:ColorConverter x:Key="ColorConverter"/>
+            <converters:HalfWidthConverter x:Key="HalfWidthConverter"/>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid>
+
+        <!-- LIGHT BACKGROUND (MATCH IMAGE) -->
+        <Grid.Background>
+            <SolidColorBrush Color="#FFFFFF"/>
+        </Grid.Background>
+
+        <Grid RowDefinitions="Auto,Auto,*">
+
+            <!-- ================= TOP BAR ================= -->
+            <Grid Padding="25,50,25,20" ColumnDefinitions="*,Auto">
+                <Label Text="TASKER"
+                       FontSize="28"
+                       FontAttributes="Bold"
+                       TextColor="#111827"
+                       VerticalOptions="Center"/>
+
+                <Label Grid.Column="1"
+                       Text="☰"
+                       FontSize="22"
+                       TextColor="#111827"
+                       VerticalOptions="Center"/>
+            </Grid>
+
+            <!-- ================= SEGMENT CONTROL ================= -->
+            <Grid Grid.Row="1"
+                  Margin="25,0,25,10"
+                  x:Name="SegmentGrid"
+                  ColumnDefinitions="*,*"
+                  HeightRequest="45">
+
+                <!-- active indicator (pill) -->
+                <Border x:Name="SegmentActiveIndicator"
+                        BackgroundColor="DarkGrey"
+                        StrokeShape="RoundRectangle 20"
+                        WidthRequest="{Binding Source={x:Reference SegmentGrid}, Path=Width, Converter={StaticResource HalfWidthConverter}}"
+                        HeightRequest="40"
+                        HorizontalOptions="Start"/>
+
+                <Button x:Name="Pending"
+                        Text="PENDING"
+                        TextColor="Black"
+                        BackgroundColor="Transparent"
+                        FontAttributes="Bold"
+                        Clicked="Pending_Clicked"/>
+
+                <Button x:Name="Archive"
+                        Text="ARCHIVED"
+                        Grid.Column="1"
+                        TextColor="#111827"
+                        BackgroundColor="Transparent"
+                        FontAttributes="Bold"
+                        Clicked="Archive_Clicked"/>
+            </Grid>
+
+            <!-- ================= MAIN PANEL ================= -->
+            <Border Grid.Row="2"
+                    BackgroundColor="#F3F4F6"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 40,40,0,0">
+
+                <Grid Padding="25" RowDefinitions="Auto,Auto,*,Auto">
+
+                    <!-- TITLE ROW -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                        <Label Text="My Tasks"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="#111827"/>
+
+                        <Button Grid.Column="1"
+                                Text="View All"
+                                BackgroundColor="#E9D5FF"
+                                TextColor="#111827"
+                                CornerRadius="15"
+                                HeightRequest="32"
+                                WidthRequest="100"
+                                Clicked="ViewAllTasks_Clicked"/>
+                    </Grid>
+
+                    <!-- ================= CATEGORY STRIP ================= -->
+                    <CollectionView Grid.Row="1"
+                                    x:Name="Category"
+                                    ItemsSource="{Binding Categories}"
+                                    SelectionMode="Single"
+                                    SelectionChanged="Category_SelectionChanged"
+                                    Margin="0,0,0,15">
+
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Horizontal"
+                                               ItemSpacing="12"/>
+                        </CollectionView.ItemsLayout>
+
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border WidthRequest="170"
+                                        HeightRequest="140"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 20">
+
+                                    <!-- Pastel gradient like screenshot -->
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="{Binding Color, Converter={StaticResource ColorConverter}}" Offset="0"/>
+                                            <GradientStop Color="#FFFFFF" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+
+                                    <Grid Padding="18" RowDefinitions="Auto,Auto,*,Auto">
+
+                                        <Label Text="{Binding CategoryName}"
+                                               FontSize="16"
+                                               FontAttributes="Bold"
+                                               TextColor="#111827"/>
+
+                                        <Label Grid.Row="1"
+                                               Text="{Binding PendingTasks, StringFormat='{}{0} Tasks'}"
+                                               FontSize="13"
+                                               TextColor="#111827"
+                                               Opacity="0.65"/>
+
+                                        <!-- Spacer -->
+                                        <BoxView Grid.Row="2" Opacity="0"/>
+
+                                        <!-- Bottom thin progress strip (like screenshot) -->
+                                        <ProgressBar Grid.Row="3"
+                                                     HeightRequest="6"
+                                                     Progress="{Binding Percentage}"
+                                                     ProgressColor="{Binding Color, Converter={StaticResource ColorConverter}}"
+                                                     BackgroundColor="#E5E7EB"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <!-- ================= TASK LIST ================= -->
+                    <CollectionView Grid.Row="2"
+                                    ItemsSource="{Binding FilteredTasks}"
+                                    SelectionMode="None">
+
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,6"
+                                        Padding="14"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 18"
+                                        BackgroundColor="White">
+
+                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+
+                                        <CheckBox IsChecked="{Binding Completed, Mode=TwoWay}"
+                                                  CheckedChanged="CheckBox_CheckedChanged"
+                                                  Color="{Binding TaskColor, Converter={StaticResource ColorConverter}}"
+                                                  VerticalOptions="Center"/>
+
+                                        <Label Grid.Column="1"
+                                               Text="{Binding TaskName}"
+                                               VerticalOptions="Center"
+                                               TextColor="#111827">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label"
+                                                             Binding="{Binding Completed}"
+                                                             Value="True">
+                                                    <Setter Property="TextDecorations"
+                                                            Value="Strikethrough"/>
+                                                    <Setter Property="Opacity"
+                                                            Value="0.45"/>
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+
+                                        <ImageButton Grid.Column="2"
+                                                     Source="edit.png"
+                                                     WidthRequest="22"
+                                                     HeightRequest="22"
+                                                     Padding="4"
+                                                     Aspect="AspectFit"
+                                                     BackgroundColor="Transparent"
+                                                     Clicked="Edit_Clicked"/>
+
+                                        <ImageButton Grid.Column="3"
+                                                     Source="delete.png"
+                                                     WidthRequest="22"
+                                                     HeightRequest="22"
+                                                     Padding="4"
+                                                     Aspect="AspectFit"
+                                                     BackgroundColor="Transparent"
+                                                     Clicked="Delete_Clicked"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <BoxView Grid.Row="3"
+                             HeightRequest="20"
+                             Opacity="0"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- FLOATING ACTION BUTTON -->
+        <Button Text="+"
+                Clicked="Button_Clicked"
+                WidthRequest="70"
+                HeightRequest="70"
+                BackgroundColor="#D38BFF"
+                TextColor="White"
+                FontSize="32"
+                CornerRadius="35"
+                HorizontalOptions="End"
+                VerticalOptions="End"
+                Margin="0,0,25,25"/>
+    </Grid>
+</ContentPage>

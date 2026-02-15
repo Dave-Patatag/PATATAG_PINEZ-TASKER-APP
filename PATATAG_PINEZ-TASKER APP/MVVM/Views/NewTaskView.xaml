@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:PATATAG_PINEZ_TASKER_APP.Converters"
+             x:Class="PATATAG_PINEZ_TASKER_APP.MVVM.Views.NewTaskView"
+             Title="Categories"
+             NavigationPage.HasNavigationBar="False">
+
+    <!-- ================= RESOURCES ================= -->
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/Styles/AppStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <converters:ColorConverter x:Key="ColorConverter"/>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid>
+
+        <!-- LIGHT BACKGROUND (MATCH THEME) -->
+        <Grid.Background>
+            <SolidColorBrush Color="#FFFFFF"/>
+        </Grid.Background>
+
+        <!-- PAGE CONTENT -->
+        <Grid RowDefinitions="Auto,*">
+
+            <!-- HEADER -->
+            <Label Text="MY CATEGORIES"
+                   FontSize="22"
+                   FontAttributes="Bold"
+                   TextColor="#111827"
+                   Grid.Row="0"
+                   Margin="20,40,20,20"
+                   HorizontalOptions="Center"/>
+
+            <!-- CATEGORY GRID -->
+            <CollectionView Grid.Row="1"
+                            Margin="20,15,20,20"
+                            ItemsSource="{Binding Categories}"
+                            SelectionMode="None">
+
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout Span="2"
+                                     Orientation="Vertical"
+                                     HorizontalItemSpacing="12"
+                                     VerticalItemSpacing="12"/>
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <!-- Category Card -->
+                        <Border StrokeThickness="0"
+                                BackgroundColor="Transparent"
+                                HeightRequest="150"
+                                StrokeShape="RoundRectangle 18">
+
+                            <Grid RowDefinitions="*,Auto">
+
+                                <!-- TOP PASTEL SECTION -->
+                                <Grid Padding="15" HeightRequest="95">
+                                    <Grid.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <!-- pastel from your dynamic color to white -->
+                                            <GradientStop Color="{Binding Color, Converter={StaticResource ColorConverter}}" Offset="0"/>
+                                            <GradientStop Color="#FFFFFF" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Grid.Background>
+
+                                    <VerticalStackLayout Spacing="4">
+                                        <Label Text="{Binding CategoryName}"
+                                               FontSize="16"
+                                               FontAttributes="Bold"
+                                               TextColor="#111827"/>
+                                        <Label Text="{Binding PendingTasks, StringFormat='{}{0} Tasks'}"
+                                               FontSize="13"
+                                               TextColor="#111827"
+                                               Opacity="0.6"/>
+                                    </VerticalStackLayout>
+                                </Grid>
+
+                                <!-- BOTTOM SOFT ACTION BAR -->
+                                <Border Grid.Row="1"
+                                        BackgroundColor="#F3F4F6"
+                                        Padding="10">
+
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="0,0,16,16"/>
+                                    </Border.StrokeShape>
+
+                                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" VerticalOptions="Center">
+                                        <!-- Spacer -->
+                                        <Label Grid.Column="0"/>
+
+                                        <!-- EDIT CATEGORY -->
+                                        <ImageButton Source="edit.png"
+                                                     WidthRequest="24"
+                                                     HeightRequest="24"
+                                                     Padding="4"
+                                                     Aspect="AspectFit"
+                                                     BackgroundColor="Transparent"
+                                                     Grid.Column="1"
+                                                     Clicked="EditCategory_Clicked"/>
+
+                                        <!-- DELETE CATEGORY -->
+                                        <ImageButton Source="delete.png"
+                                                     WidthRequest="24"
+                                                     HeightRequest="24"
+                                                     Padding="4"
+                                                     Aspect="AspectFit"
+                                                     BackgroundColor="Transparent"
+                                                     Grid.Column="2"
+                                                     Clicked="DeleteCategory_Clicked"/>
+
+                                        <!-- ADD TASK BUTTON (PURPLE) -->
+                                        <Button Text="+"
+                                                Grid.Column="3"
+                                                WidthRequest="36"
+                                                HeightRequest="36"
+                                                FontSize="28"
+                                                Padding="0"
+                                                BackgroundColor="#D38BFF"
+                                                TextColor="White"
+                                                Clicked="AddTask_Clicked"
+                                                HorizontalOptions="Center"
+                                                VerticalOptions="Center"/>
+                                    </Grid>
+                                </Border>
+
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        <!-- FLOATING ADD CATEGORY BUTTON (PURPLE) -->
+        <Button Text="+"
+                Clicked="AddCategory_Clicked"
+                WidthRequest="80"
+                HeightRequest="80"
+                BackgroundColor="#D38BFF"
+                TextColor="White"
+                FontSize="36"
+                CornerRadius="40"
+                HorizontalOptions="Center"
+                VerticalOptions="End"
+                Margin="0,0,0,20"/>
+    </Grid>
+</ContentPage>

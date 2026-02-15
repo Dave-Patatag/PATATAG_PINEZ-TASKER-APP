@@ -1,0 +1,16 @@
+﻿using Microsoft.Maui.Graphics;
+using PropertyChanged; // for Fody
+
+namespace PATATAG_PINEZ_TASKER_APP.MVVM.Models
+{
+    [AddINotifyPropertyChangedInterface]
+    public class Category
+    {
+        public int Id { get; set; }
+        public string CategoryName { get; set; }
+        public string Color { get; set; }
+        public int PendingTasks { get; set; }
+        public float Percentage { get; set; }
+        public bool IsSelected { get; set; }
+    }
+}
